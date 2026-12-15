@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>Pro Ethio-Greg Calendar & Calculator</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/jpeg" href="app-icon.jpg">
+    <link rel="apple-touch-icon" href="app-icon.jpg">
+</head>
+<body>
+    <div class="app-shell" id="app-root">
+        <!-- TOP HEADER WITH 3-BAR MENU & ETHIOPIAN FLAG CALENDAR ICON -->
+        <header class="topbar">
+            <button id="menu-toggle-btn" class="hamburger-btn" aria-label="Open Menu" title="Menu (Esc to close)">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="brand-badge" title="Ethio-Greg Calendar">
+                <svg class="eth-cal-icon" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+                    <defs>
+                        <clipPath id="calBodyClip">
+                            <rect x="8" y="14" width="48" height="42" rx="8" />
+                        </clipPath>
+                    </defs>
+                    <rect x="8" y="14" width="48" height="42" rx="8" fill="#ffffff" />
+                    <g clip-path="url(#calBodyClip)">
+                        <rect x="8" y="24" width="48" height="10.6" fill="#078930" />
+                        <rect x="8" y="34.6" width="48" height="10.7" fill="#FCDD09" />
+                        <rect x="8" y="45.3" width="48" height="10.7" fill="#DA121A" />
+                    </g>
+                    <rect x="8" y="14" width="48" height="11" rx="6" fill="#0f172a" />
+                    <rect x="18" y="8" width="5" height="11" rx="2.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
+                    <rect x="41" y="8" width="5" height="11" rx="2.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5" />
+                    <circle cx="32" cy="40" r="8.5" fill="rgba(15, 23, 42, 0.72)" stroke="#ffffff" stroke-width="1.5" />
+                    <circle cx="32" cy="40" r="2.2" fill="#FCDD09" />
+                    <rect x="8" y="14" width="48" height="42" rx="8" fill="none" stroke="#0f172a" stroke-width="2.2" />
+                </svg>
+                <span id="active-section-title" class="topbar-title">Calendar (የቀን መቁጠሪያ)</span>
+            </div>
+
+            <div class="topbar-right">
+                <button id="notify-btn" class="theme-btn" title="Notification Settings & Permission">🔔 Notify</button>
+                <button id="theme-toggle-btn" class="theme-btn" title="Dark/Light Mode">🌙 Dark</button>
+            </div>
+        </header>
+
+        <!-- OVERLAY BACKDROP -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+        <!-- SLIDE-OUT 3-BAR NAVIGATION DRAWER -->
+        <aside id="nav-drawer" class="nav-drawer">
+            <div class="drawer-header">
+                <span class="drawer-brand" id="drawer-brand-text">Menu (ዝርዝር)</span>
+                <button id="close-drawer-btn" class="close-drawer-btn">&times;</button>
+            </div>
+            <nav class="drawer-menu">
+                <button class="menu-item active" data-view="calendar-view">
+                    <span class="m-icon">📅</span>
+                    <span class="m-text">Calendar (የቀን መቁጠሪያ)</span>
+                </button>
+                <button class="menu-item" data-view="calculator-view">
+                    <span class="m-icon">🧮</span>
+                    <span class="m-text">Calendar Calculator (ማስያ)</span>
+                </button>
+                <button class="menu-item" data-view="year-view">
+                    <span class="m-icon">🗓️</span>
+                    <span class="m-text">13-Month Year View</span>
+                </button>
+                <button class="menu-item" data-view="time-view">
+                    <span class="m-icon">⏰</span>
+                    <span class="m-text">Time (Digital & Analog)</span>
+                </button>
+                <button class="menu-item" data-view="date-jump-view">
+                    <span class="m-icon">📆</span>
+                    <span class="m-text">Day / Month / Year Jump</span>
+                </button>
+                <button class="menu-item" data-view="holidays-view">
+                    <span class="m-icon">🎉</span>
+                    <span class="m-text">Holidays & Feasts (በዓላት)</span>
+                </button>
+                <button class="menu-item" data-view="notes-view">
+                    <span class="m-icon">📝</span>
+                    <span class="m-text">Notes & Alarms (ማስታወሻ)</span>
+                </button>
+                <button class="menu-item" data-view="settings-view">
+                    <span class="m-icon">⚙️</span>
+                    <span class="m-text">Settings (ቅንብሮች)</span>
+                </button>
+            </nav>
+            <div class="drawer-footer">
+                <small>Shortcuts: <b>T</b> Today • <b>←/→</b> Month • <b>Esc</b> Close</small><br>
+                <small class="dev-line">Developer: <b>Goytom Werkey</b> • ID: <b>00662/17</b></small>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="view-container">
+
+            <!-- ================= 1. CALENDAR ONLY VIEW ================= -->
+            <section id="calendar-view" class="view-section active">
+                <div class="cal-card">
+                    <div class="top-nav">
+                        <button id="prev-year-btn" title="Previous Year">&lt;&lt;</button>
+                        <button id="prev-month-btn" title="Previous Month (←)">&lt;</button>
+                        <div class="title-box">
+                            <div id="eth-title" class="eth-title"></div>
+                            <div id="greg-sub-title" class="greg-sub-title"></div>
+                        </div>
+                        <button id="next-month-btn" title="Next Month (→)">&gt;</button>
+                        <button id="next-year-btn" title="Next Year">&gt;&gt;</button>
+                    </div>
+
+                    <div class="toolbar">
+                        <button id="toggle-calendar-mode" class="pill-btn">Primary: Ethiopian</button>
+                        <button id="toggle-numeral-mode" class="pill-btn">Numerals: Ge'ez + 123</button>
+                        <button id="today-btn" class="pill-btn highlight-btn">Today (T)</button>
+                    </div>
+
+                    <div class="weekdays">
+                        <div><span>ሰኞ</span><small>MON</small></div>
+                        <div><span>ማክሰኞ</span><small>TUE</small></div>
+                        <div><span>ረቡዕ</span><small>WED</small></div>
+                        <div><span>ሐሙስ</span><small>THR</small></div>
+                        <div><span>ዓርብ</span><small>FRI</small></div>
+                        <div><span>ቅዳሜ</span><small>SAT</small></div>
+                        <div class="sunday"><span>እሑድ</span><small>SUN</small></div>
+                    </div>
+
+                    <div id="calendar-grid" class="calendar-grid"></div>
+
+                    <div id="selected-day-details" class="selected-day-details"></div>
+
+                    <div class="cal-footer-bar">
+                        <div class="selected-readout">
+                            <span><strong>Eth:</strong> <span id="selected-eth-date"></span></span>
+                            <span><strong>Greg:</strong> <span id="selected-greg-date"></span></span>
+                        </div>
+                        <div class="legend-inline">
+                            <span><i class="dot today-dot"></i>Today</span>
+                            <span><i class="dot holiday-dot"></i>Holiday</span>
+                            <span><i class="dot event-dot"></i>Note</span>
+                        </div>
+                    </div>
+
+                    <div class="developer-credit-bar">
+                        Developer: <strong>Goytom Werkey</strong> &nbsp;|&nbsp; ID: <strong>00662/17</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 2. CALENDAR CALCULATOR VIEW ================= -->
+            <section id="calculator-view" class="view-section wide-section">
+                <div class="single-card">
+                    <h2>Calendar Calculator (የቀን ማስያ)</h2>
+                    <p class="helper-text">የቀናት ልዩነት (Date Difference)፣ ቀናት መጨመር/መቀነስ (Add/Subtract Days) በ Ethiopian እና Gregorian፣ እና የላቀ የዕድሜ ማስያ (Advanced Age Calculator)።</p>
+
+                    <div class="calc-tabs">
+                        <button class="pill-btn highlight-btn calc-tab-btn" data-calc="diff-panel">Date Difference</button>
+                        <button class="pill-btn calc-tab-btn" data-calc="addsub-panel">Add / Subtract Days</button>
+                        <button class="pill-btn calc-tab-btn" data-calc="age-panel">🎂 Advanced Age Calculator</button>
+                    </div>
+
+                    <div id="diff-panel" class="calc-panel active">
+                        <h3>1. Date Difference (በሁለት ቀናት መካከል ያለ ልዩነት)</h3>
+
+                        <div class="age-controls-bar">
+                            <label class="age-inline-field">
+                                <span>Input Calendar (የቀን አይነት)</span>
+                                <select id="diff-cal-type">
+                                    <option value="ethiopian">Ethiopian (ኢትዮጵያ)</option>
+                                    <option value="gregorian">Gregorian (ፈረንጆች)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="two-col-grid">
+                            <div class="sub-box">
+                                <h4 id="diff-start-heading">Start Date (መነሻ ቀን - Ethiopian)</h4>
+                                <div class="three-inputs">
+                                    <input type="number" id="diff-s-day" min="1" max="31" placeholder="Day">
+                                    <select id="diff-s-month"></select>
+                                    <input type="number" id="diff-s-year" min="1900" max="2200" placeholder="Year">
+                                </div>
+                            </div>
+                            <div class="sub-box">
+                                <h4 id="diff-end-heading">End Date (መድረሻ ቀን - Ethiopian)</h4>
+                                <div class="three-inputs">
+                                    <input type="number" id="diff-e-day" min="1" max="31" placeholder="Day">
+                                    <select id="diff-e-month"></select>
+                                    <input type="number" id="diff-e-year" min="1900" max="2200" placeholder="Year">
+                                </div>
+                            </div>
+                        </div>
+                        <button id="calc-diff-btn" class="primary-btn">Calculate Difference</button>
+                        <div id="diff-result" class="calc-result-box"></div>
+                    </div>
+
+                    <div id="addsub-panel" class="calc-panel">
+                        <h3>2. Add or Subtract Days (ቀናት መጨመር ወይም መቀነስ)</h3>
+
+                        <div class="age-controls-bar">
+                            <label class="age-inline-field">
+                                <span>Base Calendar (መነሻ የቀን አይነት)</span>
+                                <select id="addsub-cal-type">
+                                    <option value="ethiopian">Ethiopian (ኢትዮጵያ)</option>
+                                    <option value="gregorian">Gregorian (ፈረንጆች)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="sub-box">
+                            <h4 id="addsub-base-heading">Base Date (መነሻ ቀን - Ethiopian)</h4>
+                            <div class="three-inputs">
+                                <input type="number" id="base-day" min="1" max="31" placeholder="Day">
+                                <select id="base-month"></select>
+                                <input type="number" id="base-year" min="1900" max="2200" placeholder="Year">
+                            </div>
+                        </div>
+                        <div class="addsub-row">
+                            <label>Days Count (የቀናት ብዛት)
+                                <input type="number" id="days-offset" value="30" placeholder="e.g. 30">
+                            </label>
+                            <label>Operation (ድርጊት)
+                                <select id="days-op">
+                                    <option value="add">Add (+) ጨምር</option>
+                                    <option value="sub">Subtract (-) ቀንስ</option>
+                                </select>
+                            </label>
+                            <button id="calc-addsub-btn" class="primary-btn">Compute Date</button>
+                        </div>
+                        <div id="addsub-result" class="calc-result-box"></div>
+                    </div>
+
+                    <div id="age-panel" class="calc-panel">
+                        <h3>3. Advanced Age & Birthday Milestone Calculator (የላቀ የዕድሜ እና ልደት ማስያ)</h3>
+
+                        <div class="age-controls-bar">
+                            <label class="age-inline-field">
+                                <span>Input Calendar (የቀን አይነት)</span>
+                                <select id="age-cal-type">
+                                    <option value="ethiopian">Ethiopian (ኢትዮጵያ)</option>
+                                    <option value="gregorian">Gregorian (ፈረንጆች)</option>
+                                </select>
+                            </label>
+                            <label class="age-inline-field">
+                                <span>Target / As-Of Date (ማስላት የሚፈለግበት ቀን)</span>
+                                <select id="age-target-mode">
+                                    <option value="today">Today (ዛሬ)</option>
+                                    <option value="custom">Custom Ethiopian Date (የተመረጠ ቀን)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="two-col-grid">
+                            <div class="sub-box">
+                                <h4 id="age-birth-heading">Birth Date (የትውልድ ቀን - Ethiopian)</h4>
+                                <div class="three-inputs">
+                                    <input type="number" id="birth-day" min="1" max="31" placeholder="Day">
+                                    <select id="birth-month"></select>
+                                    <input type="number" id="birth-year" min="1900" max="2100" placeholder="Year">
+                                </div>
+                            </div>
+
+                            <div class="sub-box" id="age-custom-target-box" style="display: none;">
+                                <h4>As-Of Ethiopian Date (እስከ ቀኑ ድረስ)</h4>
+                                <div class="three-inputs">
+                                    <input type="number" id="age-asof-day" min="1" max="30" placeholder="Day">
+                                    <select id="age-asof-month"></select>
+                                    <input type="number" id="age-asof-year" min="1900" max="2200" placeholder="Year">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="age-btn-row">
+                            <button id="calc-age-btn" class="primary-btn">Calculate Advanced Age</button>
+                            <button id="age-use-selected-btn" class="pill-btn">📅 Use Selected Calendar Date</button>
+                        </div>
+
+                        <div id="age-result" class="calc-result-box"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 3. 13-MONTH YEAR VIEW ================= -->
+            <section id="year-view" class="view-section wide-section">
+                <div class="single-card">
+                    <div class="card-top-bar">
+                        <h2 id="year-overview-heading">13-Month Ethiopian Year</h2>
+                        <div class="year-stepper">
+                            <button id="yr-prev-btn" class="pill-btn">&lt; Prev Year</button>
+                            <button id="yr-next-btn" class="pill-btn">Next Year &gt;</button>
+                        </div>
+                    </div>
+                    <div id="year-months-grid" class="year-months-grid"></div>
+                </div>
+            </section>
+
+            <!-- ================= 4. TIME ONLY VIEW ================= -->
+            <section id="time-view" class="view-section">
+                <div class="single-card center-card">
+                    <div class="card-top-bar">
+                        <h2>የኢትዮጵያ እና መደበኛ ሰዓት (Live Clock)</h2>
+                        <button id="clock-mode-btn" class="pill-btn">Show: Both</button>
+                    </div>
+
+                    <div id="analog-box" class="analog-box">
+                        <svg class="analog-clock" viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="92" class="clock-face" />
+                            <g id="clock-ticks"></g>
+                            <g id="clock-numbers"></g>
+                            <line id="hour-hand" x1="100" y1="100" x2="100" y2="52" class="hand hour-hand" />
+                            <line id="minute-hand" x1="100" y1="100" x2="100" y2="30" class="hand minute-hand" />
+                            <line id="second-hand" x1="100" y1="100" x2="100" y2="22" class="hand second-hand" />
+                            <circle cx="100" cy="100" r="5" class="clock-center-dot" />
+                        </svg>
+                        <p class="sub-caption">የኢትዮጵያ Analog ሰዓት</p>
+                    </div>
+
+                    <div id="digital-box" class="digital-box">
+                        <div class="digital-tile">
+                            <span class="tile-label">የኢትዮጵያ Digital ሰዓት</span>
+                            <span id="eth-clock" class="tile-time eth-accent">--:--:--</span>
+                        </div>
+                        <div class="digital-tile">
+                            <span class="tile-label">Standard Digital Time</span>
+                            <span id="std-clock" class="tile-time">--:--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 5. DAY / MONTH / YEAR JUMP VIEW ================= -->
+            <section id="date-jump-view" class="view-section">
+                <div class="single-card">
+                    <h2>Day / Month / Year Converter & Jump</h2>
+                    <p class="helper-text">ቀን፣ ወር እና ዓመት አስገብተህ ወደ ፈለግከው ቀን መዝለልና ማወዳደር ትችላለህ።</p>
+
+                    <div class="jump-grid">
+                        <div class="jump-box">
+                            <h3>Ethiopian Date (የኢትዮጵያ ቀን)</h3>
+                            <div class="form-row">
+                                <label>Day (ቀን)
+                                    <input type="number" id="eth-jump-day" min="1" max="30" placeholder="1-30">
+                                </label>
+                                <label>Month (ወር)
+                                    <select id="eth-jump-month"></select>
+                                </label>
+                                <label>Year (ዓመት)
+                                    <input type="number" id="eth-jump-year" min="1900" max="2100" placeholder="2019">
+                                </label>
+                            </div>
+                            <button id="eth-set-btn" class="primary-btn full-btn">Open in Calendar</button>
+                        </div>
+
+                        <div class="jump-box">
+                            <h3>Gregorian Date (የፈረንጆች ቀን)</h3>
+                            <div class="form-row">
+                                <label>Day
+                                    <input type="number" id="greg-jump-day" min="1" max="31" placeholder="1-31">
+                                </label>
+                                <label>Month
+                                    <select id="greg-jump-month"></select>
+                                </label>
+                                <label>Year
+                                    <input type="number" id="greg-jump-year" min="1900" max="2100" placeholder="2026">
+                                </label>
+                            </div>
+                            <button id="greg-set-btn" class="primary-btn full-btn">Open in Calendar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 6. HOLIDAYS, CHRISTIAN FEASTS & MUSLIM FEASTS VIEW ================= -->
+            <section id="holidays-view" class="view-section wide-section">
+                <div class="single-card">
+                    <div class="card-top-bar">
+                        <h2 id="holidays-year-heading">Ethiopian Holidays, Christian & Muslim Feasts</h2>
+                        <div class="year-stepper">
+                            <button id="hol-prev-year" class="pill-btn">&lt; Prev Year</button>
+                            <button id="hol-next-year" class="pill-btn">Next Year &gt;</button>
+                        </div>
+                    </div>
+
+                    <div class="calc-tabs" id="holiday-category-tabs">
+                        <button class="pill-btn highlight-btn hol-cat-btn" data-cat="all">All / ሁሉም</button>
+                        <button class="pill-btn hol-cat-btn" data-cat="national">🇪🇹 National / ብሔራዊ</button>
+                        <button class="pill-btn hol-cat-btn" data-cat="christian">✝️ Christian / ክርስቲያን</button>
+                        <button class="pill-btn hol-cat-btn" data-cat="muslim">☪️ Muslim / የሙስሊም</button>
+                    </div>
+
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="Search holiday or feast (e.g. ፋሲካ, ዕርገት, ዒድ, መውሊድ, ጥምቀት)...">
+                    </div>
+
+                    <div id="holidays-list-container" class="holidays-list-container"></div>
+                </div>
+            </section>
+
+            <!-- ================= 7. NOTES, ALARMS & NOTIFICATION CONTROLS VIEW ================= -->
+            <section id="notes-view" class="view-section">
+                <div class="single-card">
+                    <div class="card-top-bar">
+                        <h2>Notes, Alarms & Backup (ማስታወሻና ማንቂያ)</h2>
+                        <div class="backup-actions">
+                            <button id="test-alert-btn" class="pill-btn">🔊 Test Alert</button>
+                            <button id="export-notes-btn" class="pill-btn">⬇️ Export JSON</button>
+                            <label class="pill-btn import-label">
+                                ⬆️ Import JSON
+                                <input type="file" id="import-notes-input" accept=".json" hidden>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert-settings-bar">
+                        <label class="toggle-check">
+                            <input type="checkbox" id="auto-reminder-check" checked>
+                            <span>Auto-alert today's notes, alarms & holidays (በራሱ የዛሬን ማስታወሻ፣ ሰዓት እና በዓል አሳውቅ)</span>
+                        </label>
+                        <span id="alert-status-badge" class="alert-status-badge">Status: Checking...</span>
+                    </div>
+
+                    <div class="selected-banner">
+                        Selected Date: <strong id="notes-selected-date"></strong>
+                    </div>
+
+                    <div class="event-form">
+                        <input type="text" id="event-input" placeholder="Write your reminder or note here...">
+                        <input type="time" id="event-time-input" title="Alarm Time (ሰዓት)" class="time-input">
+                        <select id="event-repeat-input" title="Repeat Rule (ድግግሞሽ)" class="repeat-select">
+                            <option value="none">Once / አንድ ጊዜ</option>
+                            <option value="yearly">Yearly / በየዓመቱ</option>
+                        </select>
+                        <button id="add-event-btn" class="primary-btn">Save Note</button>
+                    </div>
+
+                    <h3 class="sub-heading">Notes & Alarms for Selected Day</h3>
+                    <ul id="event-list" class="event-list"></ul>
+                </div>
+            </section>
+
+            <!-- ================= 8. SETTINGS VIEW ================= -->
+            <section id="settings-view" class="view-section wide-section">
+                <div class="single-card">
+                    <div class="card-top-bar">
+                        <h2 id="settings-heading">Settings & Preferences (ቅንብሮች)</h2>
+                        <button id="reset-settings-btn" class="pill-btn">↺ Reset Defaults</button>
+                    </div>
+                    <p class="helper-text" id="settings-subtitle">
+                        ቋንቋ (Language)፣ የቀን መቁጠሪያ አቀራረብ፣ የሰዓት እና የማስጠንቀቂያ ቅንብሮችን እዚህ ያስተካክሉ።
+                    </p>
+
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>🌐 Language & Appearance (ቋንቋ እና ገጽታ)</h3>
+
+                            <div class="setting-row">
+                                <label for="setting-language">Interface Language (የቋንቋ ምርጫ)</label>
+                                <select id="setting-language" class="setting-control">
+                                    <option value="bilingual">Bilingual (አማርኛ + English)</option>
+                                    <option value="am">አማርኛ (Amharic)</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-row">
+                                <label for="setting-theme">Theme Mode (ቀለም / ገጽታ)</label>
+                                <select id="setting-theme" class="setting-control">
+                                    <option value="light">☀️ Light Mode</option>
+                                    <option value="dark">🌙 Dark Mode</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-row">
+                                <label for="setting-primary-cal">Default Primary Calendar (ዋና የቀን መቁጠሪያ)</label>
+                                <select id="setting-primary-cal" class="setting-control">
+                                    <option value="ethiopian">Ethiopian (ኢትዮጵያ)</option>
+                                    <option value="gregorian">Gregorian (ፈረንጆች)</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-row">
+                                <label for="setting-numerals">Numeral Display (የቁጥር አጻጻፍ)</label>
+                                <select id="setting-numerals" class="setting-control">
+                                    <option value="both">Ge'ez + 123 (ግዕዝ + 123)</option>
+                                    <option value="geez">Ge'ez Only (ግዕዝ ብቻ)</option>
+                                    <option value="arabic">123 Only (አረብኛ 123 ብቻ)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>⏰ Clock, Sound & Alerts (ሰዓት፣ ድምጽ እና ማንቂያ)</h3>
+
+                            <div class="setting-row">
+                                <label for="setting-clock-mode">Clock View Mode (የሰዓት ማሳያ)</label>
+                                <select id="setting-clock-mode" class="setting-control">
+                                    <option value="both">Show Both (Analog + Digital)</option>
+                                    <option value="analog">Analog Only</option>
+                                    <option value="digital">Digital Only</option>
+                                </select>
+                            </div>
+
+                            <div class="setting-row checkbox-row">
+                                <label class="toggle-check">
+                                    <input type="checkbox" id="setting-auto-alert" checked>
+                                    <span>Auto-Alert Today's Notes & Holidays</span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row checkbox-row">
+                                <label class="toggle-check">
+                                    <input type="checkbox" id="setting-sound-alert" checked>
+                                    <span>Alert Sound / Beep (የማንቂያ ድምጽ)</span>
+                                </label>
+                            </div>
+
+                            <div class="setting-row checkbox-row">
+                                <label class="toggle-check">
+                                    <input type="checkbox" id="setting-show-details" checked>
+                                    <span>Show Selected Day Details Card</span>
+                                </label>
+                            </div>
+
+                            <div class="setting-actions-inline">
+                                <button id="setting-req-perm-btn" class="primary-btn">🔔 Enable Notifications</button>
+                                <button id="setting-test-sound-btn" class="pill-btn">🔊 Test Alert & Sound</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-card full-span-card">
+                            <h3>🔄 Quick Date Converter & Data Tools (ፈጣን ቀን መቀየሪያ እና ዳታ)</h3>
+
+                            <div class="quick-conv-box">
+                                <div class="three-inputs">
+                                    <input type="number" id="quick-eth-day" min="1" max="30" placeholder="Day">
+                                    <select id="quick-eth-month"></select>
+                                    <input type="number" id="quick-eth-year" min="1900" max="2200" placeholder="Year">
+                                </div>
+                                <button id="quick-convert-btn" class="primary-btn">Convert Eth → Greg</button>
+                                <div id="quick-convert-output" class="quick-output"></div>
+                            </div>
+
+                            <div class="data-tools-bar">
+                                <button id="settings-export-btn" class="pill-btn">⬇️ Export Notes (JSON)</button>
+                                <button id="settings-clear-alerts-btn" class="pill-btn">🧹 Clear Sent Alert History</button>
+                                <button id="settings-clear-notes-btn" class="danger-btn">🗑️ Delete All Notes</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-card full-span-card dev-info-card">
+                            <h3>👨‍💻 Developer & Application Info (ስለ ገንቢው እና አፕሊኬሽኑ)</h3>
+                            <p><strong>App:</strong> Pro Ethio-Greg Calendar & Calculator (PWA)</p>
+                            <p><strong>Developer:</strong> Goytom Werkey</p>
+                            <p><strong>Developer ID:</strong> 00662/17</p>
+                            <p><strong>Project URL:</strong> https://gechcal.github.io/Mycalandar/</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
